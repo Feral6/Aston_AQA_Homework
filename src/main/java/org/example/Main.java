@@ -14,6 +14,7 @@ public class Main {
             System.out.println("i = " + i);
         }
     }
+
     public static int sumArray(String[][] array) throws MyArraySizeException, MyArrayDataException {
         if (array.length != 4) {
             throw new MyArraySizeException("Нужно 4 строки, а пришло: " + array.length);
@@ -23,6 +24,16 @@ public class Main {
                 throw new MyArraySizeException("В строке " + i + " нужно 4 элемента, а пришло: " + array[i].length);
             }
         }
-        return 0;
+        int sum = 0;
+        for (int i = 0; i < array.length; i++) {
+            for (int j = 0; j < array[i].length; j++) {
+                try {
+                    sum += Integer.parseInt(array[i][j]);
+                } catch (NumberFormatException e) {
+                    throw new MyArrayDataException(i, j);
+                }
+            }
+        }
+        return sum;
     }
 }
