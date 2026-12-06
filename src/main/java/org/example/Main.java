@@ -25,6 +25,16 @@ public class Main {
         printStudents(students, 1);
         printStudents(students, 2);
         printStudents(students, 3);
+
+        PhoneBook phoneBook = new PhoneBook();
+        phoneBook.add("Иванов", "+375291111111");
+        phoneBook.add("Иванов", "+375292222222");
+        phoneBook.add("Петров", "+375293333333");
+
+        System.out.println("=== Справочник ===");
+        System.out.println("Иванов: " + phoneBook.get("Иванов"));
+        System.out.println("Петров: " + phoneBook.get("Петров"));
+        System.out.println("Сидоров: " + phoneBook.get("Сидоров"));
     }
 
     public static void removeBadStudents(Set<Student> students) {
