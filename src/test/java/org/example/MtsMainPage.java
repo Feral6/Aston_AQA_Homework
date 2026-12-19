@@ -88,6 +88,16 @@ public class MtsMainPage {
         return driver.findElement(payButtonInFrame).getText();
     }
 
+    public List<String> getCardIconSources() {
+        List<WebElement> icons = wait.until(ExpectedConditions
+                .visibilityOfAllElementsLocatedBy(By.cssSelector(".cards-brands__container img")));
+        List<String> sources = new ArrayList<>();
+        for (WebElement icon : icons) {
+            sources.add(icon.getAttribute("src"));
+        }
+        return sources;
+    }
+
     private List<WebElement> visibleInputs() {
         List<WebElement> result = new ArrayList<>();
         for (WebElement input : driver.findElements(formInputs)) {

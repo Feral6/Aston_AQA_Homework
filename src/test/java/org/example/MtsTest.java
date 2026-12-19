@@ -67,6 +67,19 @@ public class MtsTest {
         assertEquals("Оплатить 10.00 BYN", page.getPayButtonText());
     }
 
+    @Test
+    void paymentIcons() {
+        page.fillConnectionForm("297777777", "10");
+        page.clickPayByCard();
+        page.waitForPaymentFrame();
+
+        List<String> icons = page.getCardIconSources();
+
+        assertTrue(icons.stream().anyMatch(s -> s.contains("visa-system.svg")), "Нет иконки Visa");
+        assertTrue(icons.stream().anyMatch(s -> s.contains("mastercard-system.svg")), "Нет иконки Mastercard");
+        assertTrue(icons.stream().anyMatch(s -> s.contains("belkart-system.svg")), "Нет иконки Белкарт");
+    }
+
         @Test
         void placeholdersConnection() {
             page.selectService("Услуги связи");
