@@ -2,8 +2,10 @@ package org.example;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -24,6 +26,9 @@ public class MtsMainPage {
     private final By payByCardButton = By.xpath("//input[@id='connection-sum']/following::button[contains(@class,'button__outline')][1]");
     private final By paymentFrame = By.className("payment-widget-iframe");
     private final By payButtonInFrame = By.cssSelector("button.colored");
+    private final By serviceHeader = By.cssSelector(".select__header");
+    private final By serviceNow = By.cssSelector(".select__now");
+    private final By formInputs = By.cssSelector(".pay__forms input");
 
     public MtsMainPage(WebDriver driver) {
         this.driver = driver;
@@ -32,6 +37,12 @@ public class MtsMainPage {
 
     public void open() {
         driver.get("https://www.mts.by/");
+        try {
+            WebElement cookie = new WebDriverWait(driver, Duration.ofSeconds(5))
+                    .until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".cookie.show")));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].remove();", cookie);
+        } catch (TimeoutException e) {
+        }
     }
 
     public String getBlockTitle() {
@@ -47,6 +58,7 @@ public class MtsMainPage {
         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", link);
         wait.until(ExpectedConditions.elementToBeClickable(detailsLink));
         ((JavascriptExecutor) driver).executeScript("arguments[0].click();", link);
+        wait.until(ExpectedConditions.urlContains("/help/"));
     }
 
     public String getCurrentUrl() {
@@ -74,5 +86,39 @@ public class MtsMainPage {
 
     public String getPayButtonText() {
         return driver.findElement(payButtonInFrame).getText();
+    }
+
+    private List<WebElement> visibleInputs() {
+        List<WebElement> result = new ArrayList<>();
+        for (WebElement input : driver.findElements(formInputs)) {
+            if (input.isDisplayed()) {
+                result.add(input);
+            }
+        }
+        return result;
+    }
+
+    public void selectService(String name) {
+        String previous = driver.findElement(serviceNow).getText();
+        List<WebElement> oldInputs = visibleInputs();
+        WebElement header = wait.until(ExpectedConditions.elementToBeClickable(serviceHeader));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", header);
+        header.click();
+        By option = By.xpath("//ul[contains(@class,'select__list')]//*[normalize-space(text())='" + name + "']");
+        WebElement item = wait.until(ExpectedConditions.elementToBeClickable(option));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", item);
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(serviceNow, name));
+        if (!previous.equals(name)) {
+            wait.until(ExpectedConditions.invisibilityOfAllElements(oldInputs));
+        }
+        wait.until((ExpectedCondition<Boolean>) d -> visibleInputs().size() == 3);
+    }
+
+    public List<String> getVisiblePlaceholders() {
+        List<String> result = new ArrayList<>();
+        for (WebElement input : visibleInputs()) {
+            result.add(input.getAttribute("placeholder"));
+        }
+        return result;
     }
 }

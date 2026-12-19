@@ -66,4 +66,28 @@ public class MtsTest {
         }
         assertEquals("Оплатить 10.00 BYN", page.getPayButtonText());
     }
+
+        @Test
+        void placeholdersConnection() {
+            page.selectService("Услуги связи");
+            assertEquals(List.of("Номер телефона", "Сумма", "E-mail для отправки чека"), page.getVisiblePlaceholders());
+        }
+
+        @Test
+        void placeholdersInternet() {
+            page.selectService("Домашний интернет");
+            assertEquals(List.of("Номер абонента", "Сумма", "E-mail для отправки чека"), page.getVisiblePlaceholders());
+        }
+
+        @Test
+        void placeholdersInstalment() {
+            page.selectService("Рассрочка");
+            assertEquals(List.of("Номер счета на 44", "Сумма", "E-mail для отправки чека"), page.getVisiblePlaceholders());
+        }
+
+        @Test
+        void placeholdersArrears() {
+            page.selectService("Задолженность");
+            assertEquals(List.of("Номер счета на 2073", "Сумма", "E-mail для отправки чека"), page.getVisiblePlaceholders());
+        }
 }
