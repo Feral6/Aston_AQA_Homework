@@ -13,6 +13,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.qameta.allure.Step;
+
 public class MtsMainPage {
 
     private final WebDriver driver;
@@ -35,6 +37,7 @@ public class MtsMainPage {
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
 
+    @Step("Open mts.by main page")
     public void open() {
         driver.get("https://www.mts.by/");
         try {
@@ -45,14 +48,17 @@ public class MtsMainPage {
         }
     }
 
+    @Step("Read block title")
     public String getBlockTitle() {
         return driver.findElement(blockTitle).getText().replace("\n", " ");
     }
 
+    @Step("Read partner logos")
     public List<WebElement> getPartnerLogos() {
         return driver.findElements(partnerLogos);
     }
 
+    @Step("Open More about service link")
     public void openDetails() {
         WebElement link = wait.until(ExpectedConditions.presenceOfElementLocated(detailsLink));
         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", link);
@@ -65,29 +71,35 @@ public class MtsMainPage {
         return driver.getCurrentUrl();
     }
 
+    @Step("Fill connection form: phone {phone}, sum {sum}")
     public void fillConnectionForm(String phone, String sum) {
         driver.findElement(phoneField).sendKeys(phone);
         driver.findElement(sumField).sendKeys(sum);
     }
 
+    @Step("Click Bank card button")
     public void clickPayByCard() {
         driver.findElement(payByCardButton).click();
     }
 
+    @Step("Wait for payment window")
     public void waitForPaymentFrame() {
         wait.until(ExpectedConditions.frameToBeAvailableAndSwitchToIt(paymentFrame));
         wait.until(ExpectedConditions.textToBePresentInElementLocated(payButtonInFrame, "Оплатить 10.00 BYN"));
     }
 
+    @Step("Read text lines of payment window")
     public List<String> getPaymentFrameLines() {
         String text = driver.findElement(By.tagName("body")).getText();
         return new ArrayList<>(List.of(text.split("\n")));
     }
 
+    @Step("Read pay button text")
     public String getPayButtonText() {
         return driver.findElement(payButtonInFrame).getText();
     }
 
+    @Step("Read card icons in payment window")
     public List<String> getCardIconSources() {
         List<WebElement> icons = wait.until(ExpectedConditions
                 .visibilityOfAllElementsLocatedBy(By.cssSelector(".cards-brands__container img")));
@@ -108,6 +120,7 @@ public class MtsMainPage {
         return result;
     }
 
+    @Step("Select service: {name}")
     public void selectService(String name) {
         String previous = driver.findElement(serviceNow).getText();
         List<WebElement> oldInputs = visibleInputs();
@@ -124,6 +137,7 @@ public class MtsMainPage {
         wait.until((ExpectedCondition<Boolean>) d -> visibleInputs().size() == 3);
     }
 
+    @Step("Read placeholders of visible fields")
     public List<String> getVisiblePlaceholders() {
         List<String> result = new ArrayList<>();
         for (WebElement input : visibleInputs()) {
